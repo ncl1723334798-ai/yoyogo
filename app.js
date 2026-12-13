@@ -67,7 +67,7 @@ async function initMagician() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } },
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+      audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: true }
     });
   } catch (e) { actx?.close(); alert('无法打开摄像头/麦克风：' + e.message + '\n请使用 HTTPS 并允许权限'); show('home'); return; }
   video.srcObject = stream; await video.play().catch(() => {});
@@ -799,7 +799,7 @@ async function initMagician() {
   });
 
   /* ---- 声控（只认响指 + 语音暗号可同时存在，独立开关） ---- */
-  let snapOn = true, wordOn = true;
+  let snapOn = true, wordOn = false;
   let analyser = null, buf = null, freqBuf = null, hiBase = 0.02, lastTrig = 0, level = 0;
   let loS = 4, loE = 48, hiS = 90, hiE = 340;
   if (actx && stream.getAudioTracks().length) {
@@ -830,22 +830,30 @@ async function initMagician() {
     if (!snapOn || !analyser || actx.state !== 'running') return;
     analyser.getByteTimeDomainData(buf);
     analyser.getByteFrequencyData(freqBuf);
-    let pk = 0;
-    for (let i = 0; i < buf.length; i++) { const v = Math.abs(buf[i] - 128) / 128; if (v > pk) pk = v; }
+    let pk = 0, sq = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const v = (buf[i] - 128) / 128;
+      const av = Math.abs(v);
+      if (av > pk) pk = av;
+      sq += v * v;
+    }
+    const rms = Math.sqrt(sq / buf.length);
+    const crest = pk / (rms + 1e-4); // 波峰因数：响指是极短尖刺(>4.2)，说话/s/sh擦音较平缓(<3.5)
+
     let loSum = 0, hiSum = 0;
     for (let i = loS; i <= loE; i++) loSum += freqBuf[i];
     for (let i = hiS; i <= hiE; i++) hiSum += freqBuf[i];
     const loAvg = loSum / Math.max(1, (loE - loS + 1) * 255);
     const hiAvg = hiSum / Math.max(1, (hiE - hiS + 1) * 255);
 
-    // 仅当高频特征明显高于人声低频时才计为有效响指能量（说话时能量条几乎不动）
-    const isSnapTone = hiAvg > loAvg * 0.85 && pk > 0.08;
-    const snapScore = isSnapTone ? hiAvg : hiAvg * 0.25;
-    level = Math.max(snapScore, level * 0.85);
+    // 三重响指校验：1) 尖锐冲击波(crest>4.2)  2) 高频占比高于人声低频  3) 明确振幅
+    const isSnapTone = crest > 4.2 && hiAvg > loAvg * 0.8 && pk > 0.12;
+    const snapScore = isSnapTone ? hiAvg : 0;
+    level = Math.max(snapScore, level * 0.82);
     if ($('panel').classList.contains('open')) $('meterBar').style.width = Math.min(100, (level / METER_MAX) * 100) + '%';
 
     const now = performance.now();
-    if (isSnapTone && hiAvg > thr() && hiAvg > hiBase * 2.8 && now - lastTrig > 1300) {
+    if (isSnapTone && hiAvg > thr() && hiAvg > hiBase * 2.6 && now - lastTrig > 1300) {
       lastTrig = now;
       trigger('snap');
     }
@@ -857,12 +865,12 @@ async function initMagician() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let recog = null, lastWordTrig = 0, lastConsumed = '';
   try {
-    const sf = localStorage.getItem('mf_wFreeze'), so = localStorage.getItem('mf_wOpen');
+    const sf = localStorage.getItem('mf_wFreeze2'), so = localStorage.getItem('mf_wOpen2');
     if (sf) $('wordFreeze').value = sf;
     if (so) $('wordOpen').value = so;
   } catch (e) {}
   const saveWords = () => {
-    try { localStorage.setItem('mf_wFreeze', $('wordFreeze').value); localStorage.setItem('mf_wOpen', $('wordOpen').value); } catch (e) {}
+    try { localStorage.setItem('mf_wFreeze2', $('wordFreeze').value); localStorage.setItem('mf_wOpen2', $('wordOpen').value); } catch (e) {}
   };
   $('wordFreeze').oninput = saveWords; $('wordOpen').oninput = saveWords;
   const parseWords = s => s.split(/[,，、\s]+/).map(x => x.trim()).filter(Boolean);

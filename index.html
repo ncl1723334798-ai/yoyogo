@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="robots" content="noindex,nofollow">
 <title>yoyogo</title>
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 
@@ -87,19 +87,19 @@
       </div>
       <div class="row">
         <button id="aSnap" class="seg on">只认响指</button>
-        <button id="aWord" class="seg on">语音暗号</button>
+        <button id="aWord" class="seg">语音暗号</button>
       </div>
       <div id="snapBox">
-        <label>响指灵敏度 <b id="sensV">35</b>（已过滤说话声）
-          <input id="sens" type="range" min="1" max="100" value="35"></label>
+        <label>响指灵敏度 <b id="sensV">40</b>（已过滤说话/擦音）
+          <input id="sens" type="range" min="1" max="100" value="40"></label>
         <div id="meter"><div id="meterBar"></div><div id="meterThr"></div></div>
       </div>
-      <div id="wordBox">
-        <label>定格暗号（逗号分隔）
-          <input id="wordFreeze" class="txt" value="定,你看好了,注意看,别眨眼"></label>
-        <label>解除暗号（逗号分隔）
-          <input id="wordOpen" class="txt" value="开,变,出来了,好了"></label>
-        <div id="wordState" class="tip">正在启动语音暗号监听…</div>
+      <div id="wordBox" class="hidden">
+        <label>定格暗号（勿用单字防误触）
+          <input id="wordFreeze" class="txt" value="芝麻定,魔术定,定住吧"></label>
+        <label>解除暗号（勿用单字防误触）
+          <input id="wordOpen" class="txt" value="芝麻开,魔术变,变出来"></label>
+        <div id="wordState" class="tip">点击「语音暗号」开始监听（iOS 连线时易被系统抢麦，建议优先用响指/挥手）</div>
       </div>
       <div class="row">
         <button id="btnConnect">发起连线</button>
@@ -136,6 +136,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script>window.Peer||document.write('<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
-<script src="app.js?v=17"></script>
+<script src="app.js?v=18"></script>
 </body>
 </html>
