@@ -1,0 +1,59 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,"PingFang SC",sans-serif;overflow:hidden;touch-action:none;overscroll-behavior:none}
+.hidden{display:none!important}
+.screen{position:fixed;inset:0}
+#home{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:linear-gradient(160deg,#1b1038,#0b0b18)}
+h1{margin:0;font-size:28px}.sub{opacity:.7;margin:0 0 24px;font-size:14px;padding:0 24px;text-align:center}
+.tip{font-size:12px;opacity:.55;line-height:1.6}
+button{font:inherit;color:#fff;background:#3a3a55;border:0;border-radius:10px;padding:10px 12px}
+button:active{filter:brightness(1.3)}
+.big{width:240px;padding:16px;font-size:18px;background:#7c4dff}.big.alt{background:#2e7d6b}
+
+#stage{position:fixed;inset:0;background:#000}
+#src,#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#src{z-index:0}#cv{z-index:1}
+
+#ui{position:fixed;inset:0;pointer-events:none;z-index:2}
+#guideCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#overlay{position:absolute;inset:0;pointer-events:auto;touch-action:none}
+#selbox{position:absolute;border:2px dashed #ffeb3b;box-shadow:0 0 0 1px rgba(0,0,0,.5);pointer-events:none}
+#selbox.locked{border-color:#ff5252}
+#selbox.solid{border-style:solid}
+#selbox.xray-on{border:2.5px dashed #ff1744;box-shadow:0 0 10px rgba(255,23,68,.55)}
+#selbox.xray-on.solid{border-style:solid}
+#xrayBadge{position:absolute;left:34px;top:calc(env(safe-area-inset-top) + 11px);background:rgba(255,23,68,.85);color:#fff;font-size:11px;padding:2px 8px;border-radius:10px;pointer-events:none}
+.hd{position:absolute;width:26px;height:26px;background:#ffeb3b;border-radius:50%;opacity:.85;pointer-events:auto;touch-action:none}
+[data-h=nw]{left:-13px;top:-13px}[data-h=ne]{right:-13px;top:-13px}
+[data-h=sw]{left:-13px;bottom:-13px}[data-h=se]{right:-13px;bottom:-13px}
+#dot{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 14px);width:12px;height:12px;border-radius:50%}
+#dot.live{background:#4caf50}#dot.frozen{background:#f44336}
+#toast{position:absolute;left:50%;top:20%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:8px 14px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.show{opacity:1}
+#pip{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 10px);width:96px;height:128px;object-fit:cover;border-radius:10px;border:2px solid #fff6;background:#222;pointer-events:none}
+#hid{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:56px;height:28px;border-radius:14px;background:rgba(255,255,255,.1);pointer-events:auto;padding:0}
+#gear{position:absolute;left:14px;bottom:14px;width:40px;height:40px;padding:0;border-radius:50%;background:rgba(0,0,0,.5);pointer-events:auto;font-size:20px}
+#panel{position:absolute;left:8px;right:8px;bottom:62px;background:rgba(15,15,30,.88);border-radius:14px;padding:12px;display:none;pointer-events:auto;max-height:62vh;overflow:auto;touch-action:pan-y}
+#panel.open{display:block}
+#panel label{display:block;font-size:13px;margin:8px 0}
+#panel input[type=range]{width:100%}
+#panel input.txt{width:100%;margin-top:4px;padding:7px 8px;border-radius:8px;border:0;background:#26263d;color:#fff;font-size:13px;-webkit-user-select:text;user-select:text}
+.row{display:flex;gap:8px;margin:6px 0}.row button{flex:1}
+.seg.on{background:#7c4dff}
+#meter{position:relative;height:12px;background:#333;border-radius:6px;overflow:hidden;margin:6px 0 10px}
+#meterBar{height:100%;width:0;background:linear-gradient(90deg,#4caf50,#ffeb3b,#f44336)}
+#meterThr{position:absolute;top:0;bottom:0;width:3px;background:#fff}
+#linkBox input{width:100%;padding:8px;border-radius:8px;border:0;margin-bottom:6px;font-size:12px;-webkit-user-select:text;user-select:text}
+#linkBox button{width:100%}#peerState{font-size:12px;opacity:.7;margin-top:6px}
+#btnRec.rec{background:#c62828}
+
+/* 纯净模式：隐藏全部 UI（hid 触发键仍可点但完全透明） */
+body.pure #ui>*:not(#overlay):not(#hid){display:none!important}
+body.pure #hid{opacity:0;background:none}
+
+/* 观众端 */
+#audience{background:#000}
+#remote{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#mine{position:absolute;right:10px;top:calc(env(safe-area-inset-top) + 10px);width:84px;height:112px;object-fit:cover;border-radius:10px;border:2px solid #fff4;transform:scaleX(-1);display:none}
+#btnJoin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#btnMic{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);width:44px;height:44px;border-radius:50%;padding:0;background:rgba(0,0,0,.45)}
+#aMsg{position:absolute;left:0;right:0;top:60%;text-align:center;font-size:14px;opacity:.7;padding:0 20px}
