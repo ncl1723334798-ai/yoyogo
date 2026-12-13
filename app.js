@@ -874,6 +874,18 @@ async function initMagician() {
   };
   $('wordFreeze').oninput = saveWords; $('wordOpen').oninput = saveWords;
   const parseWords = s => s.split(/[,，、\s]+/).map(x => x.trim()).filter(Boolean);
+  // 同音/近音字归一化（解决不分四声、芝麻定→芝麻钉/丁/顶 等误识别）
+  const normSpeech = s => s
+    .replace(/[钉丁顶订鼎盯]/g, '定')
+    .replace(/[便边遍辩辨扁]/g, '变')
+    .replace(/[凯慨楷铠]/g, '开')
+    .replace(/[数树竖书属]/g, '术')
+    .replace(/[知之支只织枝]/g, '芝')
+    .replace(/[吗马妈骂嘛玛]/g, '麻')
+    .replace(/[摸模莫磨末]/g, '魔')
+    .replace(/[生声升深申伸]/g, '身')
+    .replace(/[出初除楚]/g, '出')
+    .replace(/[来莱赖]/g, '来');
 
   function stopWordRecog() {
     if (recog) { try { recog.onend = null; recog.stop(); } catch (e) {} recog = null; }
@@ -899,8 +911,9 @@ async function initMagician() {
       const now = performance.now();
       if (now - lastTrig < 1300) return;
       const delta = txt.startsWith(lastConsumed) ? txt.slice(lastConsumed.length) : txt;
+      const nDelta = normSpeech(delta);
       const list = parseWords(frozen ? $('wordOpen').value : $('wordFreeze').value);
-      const hit = list.find(w => delta.includes(w));
+      const hit = list.find(w => delta.includes(w) || nDelta.includes(normSpeech(w)));
       if (hit) {
         lastTrig = now;
         lastConsumed = txt;
